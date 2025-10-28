@@ -12,7 +12,7 @@ cameras_bp = Blueprint('cameras', __name__, url_prefix='/cameras')
 
 
 # Crear cámara
-@cameras_bp.route('/', methods=['POST'])
+@cameras_bp.route('/create', methods=['POST'])
 @token_required
 @roles_required('SuperAdmin')
 def create_camera_route(current_user):
@@ -65,7 +65,7 @@ def delete_camera_route(current_user, id_camera):
 
 
 # Listar cámaras
-@cameras_bp.route('/', methods=['GET'])
+@cameras_bp.route('/list-cameras', methods=['GET'])
 @token_required
 @roles_required('SuperAdmin', 'Admin', 'Operator')
 def list_cameras_route(current_user):

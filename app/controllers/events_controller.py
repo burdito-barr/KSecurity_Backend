@@ -68,3 +68,11 @@ def get_event_by_id(event_id):
     if not event:
         return {"error": "Evento no encontrado"}, 404
     return event.to_dict()
+
+# Listar eventos por rango de nivel de alerta
+def list_events_by_alert_level(level):
+    if level < 1 or level > 5:
+        return {"error": "Nivel de alerta inválido (debe ser entre 1 y 5)"}, 400
+
+    events = Event.query.filter_by(alert_level=level).all()
+    return [e.to_dict() for e in events]

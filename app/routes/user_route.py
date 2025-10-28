@@ -49,7 +49,7 @@ def change_status_route(current_user, id_usuario):
 # Eliminar usuario (solo SuperAdmin)
 
 @user_bp.route("/delete/<int:id_usuario>", methods=["DELETE"])
-@token_required
+@token_required            
 @roles_required("SuperAdmin")
 def delete_user_route(current_user, id_usuario):
     return delete_user(id_usuario, current_user)

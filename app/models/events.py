@@ -15,7 +15,7 @@ class Event(db.Model):
     attended = db.Column(db.Boolean, default=False)
     created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
 
-    cameraS = db.relationship("Camera", back_populates="events")
+    cameras = db.relationship("Camera", back_populates="events")
     creator = db.relationship("User", back_populates="events_created")
 
     def __repr__(self):

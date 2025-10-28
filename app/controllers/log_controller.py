@@ -6,12 +6,11 @@ from flask import jsonify
 
 # Función para registrar un log
 def register_log(user_id, action):
-
     try:
+        # ✅ Ya no pasamos 'date' porque el modelo lo agrega automáticamente
         log = Log(
             user_id=user_id,
-            action=action,
-            date=datetime.now()  # Fecha y hora actual
+            action=action
         )
         db.session.add(log)
         db.session.commit()
@@ -21,19 +20,20 @@ def register_log(user_id, action):
         print(f"Error registrando log: {e}")
         return False
 
+
 # Obtener todos los logs (solo SuperAdmin puede verlos)
 def list_logs(current_user):
     if current_user.rol != "SuperAdmin":
         return jsonify({"error": "No tienes permisos para ver los logs"}), 403
 
-    logs = Log.query.join(User, Log.user_id == User.id).add_columns( # Obtener información del usuario
+    logs = Log.query.join(User, Log.user_id == User.id).add_columns(
         User.name, User.rol, Log.action, Log.date
     ).order_by(Log.date.desc()).all()
 
     data = [
         {
             "user": l.name,
-            "role": l.role,
+            "role": l.rol,
             "action": l.action,
             "date": l.date.strftime("%Y-%m-%d %H:%M:%S")
         }
@@ -42,9 +42,9 @@ def list_logs(current_user):
     return jsonify(data), 200
 
 
-#Ver logs por usuario
+# Ver logs por usuario
 def view_logs_users(id_user, current_user):
-    if current_user.role != "SuperAdmin":
+    if current_user.rol != "SuperAdmin":
         return jsonify({"error": "No tienes permisos para ver los logs"}), 403
 
     logs = Log.query.filter_by(user_id=id_user).order_by(Log.date.desc()).all()

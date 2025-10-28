@@ -17,6 +17,7 @@ def create_app():
     from app.models.events import Event
     from app.models.log import Log
     from app.models.report import Report
+   
 
     db.init_app(app)
     jwt.init_app(app)

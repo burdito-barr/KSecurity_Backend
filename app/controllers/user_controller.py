@@ -31,14 +31,11 @@ def login(email, password):
     if not user.active:
         return jsonify({"error": "Usuario inactivo"}), 403
 
-    # Crear token JWT
     access_token = create_access_token(identity=str(user.id))
-
-    # Registrar log
-    register_log(user.id, "Inicio de sesión")
+    register_log(user.id, "Inicio de sesión") 
 
     return jsonify({
-        "access_token": access_token,
+        "token": access_token, 
         "user": {
             "id": user.id,
             "name": user.name,
@@ -46,6 +43,7 @@ def login(email, password):
             "role": user.role
         }
     }), 200
+
 
 # Actualizar usuario
 def update_user(id_usuario, data, current_user):
