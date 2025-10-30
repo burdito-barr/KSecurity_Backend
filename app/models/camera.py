@@ -9,7 +9,7 @@ class Camera(db.Model):
     location = db.Column(db.String(200), nullable=False)
     ip_address = db.Column(db.String(45), nullable=True)
     colony = db.Column(db.String(120), nullable=True)
-    state = db.Column(db.String(120), nullable=True)
+    state = db.Column(db.String(120), nullable=True) 
     created_at = db.Column(db.DateTime, default=datetime.now)
 
     # Relación con eventos (una cámara puede tener varios eventos)
