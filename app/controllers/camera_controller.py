@@ -1,69 +1,61 @@
 from app.models.camera import Camera
 from app.database.db import db
-from flask import jsonify
- 
-def register_camera(data): # Registrar una nueva cámara
-    new_camera = Camera(
-        location=data.get('location'),
-        ip_address=data.get('ip_address'),
-        colony=data.get('colony'),
-        state=data.get('state')
-    )
-    db.session.add(new_camera)
-    db.session.commit()
-    return jsonify({'message': 'Cámara registrada correctamente'}), 201
+from datetime import datetime
+from app.controllers.events_controller import create_audit_event
 
 
-def update_camera(id_camera, data): # Actualizar datos de una cámara
-    camera = Camera.query.get(id_camera)
-    if not camera:
-        return jsonify({'message': 'Cámara no encontrada'}), 404
+class CameraController:
 
-    camera.location = data.get('location', camera.location)
-    camera.ip_address = data.get('ip_address', camera.ip_address)
-    camera.colony = data.get('colony', camera.colony)
-    camera.state = data.get('state', camera.state)
+    def get_all(self):
+        cameras = Camera.query.all()
+        return [cam.to_dict() for cam in cameras]
 
-    db.session.commit()
-    return jsonify({'message': 'Cámara actualizada correctamente'}), 200
+    def get_by_id(self, id):
+        camera = Camera.query.get(id)
+        if not camera:
+            return None
+        return camera.to_dict()
+
+    def create(self, data):
+        new_camera = Camera(
+            name=data["name"],
+            ip=data["ip"],
+            area=data["area"],
+            status=data.get("status", "connected"),
+            last_seen=datetime.utcnow()
+        )
+        db.session.add(new_camera)
+        db.session.commit()
+        return new_camera.to_dict()
+
+    def update(self, id, data):
+        camera = Camera.query.get(id)
+        if not camera:
+            return None
+
+        camera.name = data.get("name", camera.name)
+        camera.ip = data.get("ip", camera.ip)
+        camera.area = data.get("area", camera.area)
+        camera.status = data.get("status", camera.status)
+        camera.last_seen = datetime.utcnow()
+
+        db.session.commit()
+        return camera.to_dict()
+
+    def delete(self, id):
+        camera = Camera.query.get(id)
+        if not camera:
+            return False
+        
+        create_audit_event(
+            user_id=current_user,
+            action="eliminó",
+            target=f"cámara {camera.name}",
+            type_event="camera-remove",
+            camera_id=camera.id
+                )
 
 
-def delete_camera(id_camera): # Eliminar una cámara
-    camera = Camera.query.get(id_camera)
-    if not camera:
-        return jsonify({'message': 'Cámara no encontrada'}), 404
-
-    db.session.delete(camera)
-    db.session.commit()
-    return jsonify({'message': 'Cámara eliminada correctamente'}), 200
-
-
-def list_cameras(): # Listar todas las cámaras
-    cameras = Camera.query.all()
-    resultado = [
-        {
-            'id': c.id,
-            'location': c.location,
-            'ip_address': c.ip_address,
-            'colony': c.colony,
-            'state': c.state,
-            'created_at': c.created_at.isoformat()
-        } for c in cameras
-    ]
-    return jsonify(resultado), 200
-
-""" def get_camera(id_camera): # Obtener detalles de una cámara específica
-    camera = Camera.query.get(id_camera)
-    if not camera:
-        return jsonify({'message': 'Cámara no encontrada'}), 404
-
-    resultado = {
-        'id': camera.id,
-        'location': camera.location,
-        'ip_address': camera.ip_address,
-        'colony': camera.colony,
-        'state': camera.state,
-        'created_at': camera.created_at.isoformat()
-    }
-    return jsonify(resultado), 200
- """
+        db.session.delete(camera)
+        db.session.commit()
+        return True

@@ -5,7 +5,7 @@ from app.auth_decorators import token_required, roles_required
 log_bp = Blueprint("logs", __name__, url_prefix="/logs")
 
 # Ver todos los logs (solo SuperAdmin)
-@log_bp.route("/all", methods=["GET"])
+@log_bp.route("/list-logs", methods=["GET"])
 @token_required
 @roles_required("SuperAdmin")
 def get_logs(current_user):
