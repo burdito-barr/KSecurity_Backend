@@ -8,6 +8,7 @@ from app.controllers.user_controller import (
     list_users
 )
 from app.auth_decorators import token_required, roles_required
+from werkzeug.security import check_password_hash
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -29,6 +30,36 @@ def register_route(current_user):
 def login_route():
     data = request.get_json()
     return login(data.get("email"), data.get("password"))
+
+
+@user_bp.route("/validar-usuario", methods=["POST"])
+def validar_usuario():
+    data = request.get_json()
+    user_id = data.get("id")
+    password = data.get("password")
+
+    from app.models.user import User
+
+    user = User.query.filter_by(id=user_id).first()
+
+    if not user:
+        return jsonify({"error": "Usuario no encontrado"}), 404
+
+    # Usar verify_password del modelo
+    if not user.verify_password(password):
+        return jsonify({"error": "Contraseña incorrecta"}), 401
+
+    if not user.active:
+        return jsonify({"error": "Usuario inactivo"}), 403
+
+    return jsonify({
+        "message": "Usuario válido",
+        "user": {
+            "id": user.id,
+            "name": user.name,
+            "role": user.role
+        }
+    }), 200
 
 # Actualizar usuario (solo SuperAdmin)
 @user_bp.route("/update/<int:id_usuario>", methods=["PUT"])
