@@ -1,8 +1,8 @@
 from app.models.camera import Camera
 from app.database.db import db
 from datetime import datetime
-from app.controllers.events_controller import create_audit_event
-
+from flask_jwt_extended import current_user
+from app.controllers.audi_controller import create_log
 
 class CameraController:
 
@@ -26,6 +26,17 @@ class CameraController:
         )
         db.session.add(new_camera)
         db.session.commit()
+
+        # Auditoría
+        create_log(
+            user_name=current_user.name,
+            action="agregó",
+            target=f"cámara '{new_camera.name}'",
+            type="camera-add",
+            created_by=current_user.id,
+            camera_id=new_camera.id
+        )
+
         return new_camera.to_dict()
 
     def update(self, id, data):
@@ -40,22 +51,35 @@ class CameraController:
         camera.last_seen = datetime.utcnow()
 
         db.session.commit()
+
+        # Auditoría
+        create_log(
+            user_name=current_user.name,
+            action="actualizó",
+            target=f"cámara '{camera.name}'",
+            type="camera-update",
+            created_by=current_user.id,
+            camera_id=camera.id
+        )
+
         return camera.to_dict()
 
     def delete(self, id):
         camera = Camera.query.get(id)
         if not camera:
             return False
-        
-        create_audit_event(
-            user_id=current_user,
-            action="eliminó",
-            target=f"cámara {camera.name}",
-            type_event="camera-remove",
-            camera_id=camera.id
-                )
 
+        # Auditoría
+        create_log(
+            user_name=current_user.name,
+            action="eliminó",
+            target=f"cámara '{camera.name}'",
+            type="camera-remove",
+            created_by=current_user.id,
+            camera_id=camera.id
+        )
 
         db.session.delete(camera)
         db.session.commit()
+
         return True

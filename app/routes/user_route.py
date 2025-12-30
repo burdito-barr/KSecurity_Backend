@@ -9,6 +9,7 @@ from app.controllers.user_controller import (
 )
 from app.auth_decorators import token_required, roles_required
 from werkzeug.security import check_password_hash
+from app.models.user import User
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
 
@@ -38,19 +39,25 @@ def validar_usuario():
     user_id = data.get("id")
     password = data.get("password")
 
-    from app.models.user import User
+    print("🔥 LLEGÓ PETICIÓN:")
+    print("ID recibido:", user_id)
+    print("Password recibido:", password)
 
-    user = User.query.filter_by(id=user_id).first()
+    user = User.query.filter_by(id=int(user_id)).first()
+
 
     if not user:
+        print("❌ Usuario no encontrado")
         return jsonify({"error": "Usuario no encontrado"}), 404
 
-    # Usar verify_password del modelo
+    print("Usuario encontrado:", user.name)
+    print("Rol:", user.role)
+
     if not user.verify_password(password):
+        print("❌ Contraseña incorrecta")
         return jsonify({"error": "Contraseña incorrecta"}), 401
 
-    if not user.active:
-        return jsonify({"error": "Usuario inactivo"}), 403
+    print("✔ Validación correcta")
 
     return jsonify({
         "message": "Usuario válido",
